@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Clima Organizacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap%22 rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1714;
+    --ink-soft: #5a5650;
+    --ink-faint: #a09c97;
+    --paper: #faf8f5;
+    --paper-warm: #f2ede6;
+    --accent: #c84b2f;
+    --accent-light: #f5e8e4;
+    --purple: #4a3f7a;
+    --purple-light: #ece9f5;
+    --border: #e0d9d0;
+    --success: #2d6a4f;
+    --success-light: #e8f5ee;
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+ 
+  .page-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 10%, rgba(200,75,47,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 90%, rgba(74,63,122,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+ 
+  .container {
+    position: relative; z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 6rem;
+  }
+ 
+  .survey-header {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+ 
+  .survey-header .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+ 
+  .survey-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+ 
+  .survey-header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+ 
+  .survey-header p {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    max-width: 500px;
+  }
+ 
+  .anon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1rem;
+    padding: 5px 12px;
+    background: var(--success-light);
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--success);
+  }
+ 
+  .anon-badge svg { width: 13px; height: 13px; }
+ 
+  .progress-wrap {
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+ 
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+ 
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+ 
+  .progress-label {
+    font-size: 12px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+    min-width: 60px;
+    text-align: right;
+  }
+ 
+  .section {
+    margin-bottom: 2.5rem;
+  }
+ 
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    background: var(--purple-light);
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 1.25rem;
+  }
+ 
+  .qcard {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s;
+  }
+ 
+  .qcard:hover { border-color: #c8c0b8; }
+ 
+  .qcard.answered { border-left: 3px solid var(--accent); }
+ 
+  .qlabel {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 1.1rem;
+    line-height: 1.55;
+  }
+ 
+  .qlabel .qnum {
+    font-weight: 500;
+    color: var(--ink-faint);
+    margin-right: 4px;
+    font-size: 13px;
+  }
+ 
+  .scale-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .scale-anchor {
+    font-size: 11px;
+    color: var(--ink-faint);
+    flex-shrink: 0;
+    max-width: 80px;
+    line-height: 1.3;
+  }
+ 
+  .scale-anchor.right { text-align: right; }
+ 
+  .scale-btns {
+    display: flex;
+    gap: 5px;
+    flex: 1;
+    justify-content: center;
+  }
+ 
+  .sbtn {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+ 
+  .sbtn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+ 
+  .sbtn.sel {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+ 
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+    transition: border-color 0.2s, background 0.2s;
+  }
+ 
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: white;
+  }
+ 
+  textarea::placeholder { color: var(--ink-faint); }
+ 
+  .step { display: none; }
+  .step.active { display: block; }
+ 
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    gap: 12px;
+  }
+ 
+  .btn-back {
+    padding: 11px 22px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+ 
+  .btn-back:hover { background: var(--paper-warm); color: var(--ink); }
+  .btn-back.invisible { opacity: 0; pointer-events: none; }
+ 
+  .btn-next {
+    padding: 13px 32px;
+    border-radius: 99px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .btn-next:hover { background: #b03f25; transform: translateX(2px); }
+  .btn-next:active { transform: scale(0.98); }
+  .btn-next:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+ 
+  .step-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+ 
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.2s;
+  }
+ 
+  .dot.active { background: var(--accent); width: 18px; border-radius: 3px; }
+  .dot.done { background: var(--ink-faint); }
+ 
+  .thankyou {
+    text-align: center;
+    padding: 4rem 1rem;
+    display: none;
+  }
+ 
+  .ty-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--success-light);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.75rem;
+  }
+ 
+  .thankyou h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+  }
+ 
+  .thankyou p {
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.75;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+ 
+  .sending-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(250,248,245,0.92);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 15px;
+    color: var(--ink-soft);
+    backdrop-filter: blur(4px);
+  }
+ 
+  .sending-overlay.show { display: flex; }
+ 
+  .spinner {
+    width: 36px; height: 36px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+ 
+  @keyframes spin { to { transform: rotate(360deg); } }
+ 
+  .error-msg {
+    display: none;
+    margin-top: 1rem;
+    padding: 12px 16px;
+    background: #fdecea;
+    border-radius: 10px;
+    border-left: 3px solid var(--accent);
+    font-size: 14px;
+    color: #8b2a1a;
+    line-height: 1.5;
+  }
+ 
+  @media (max-width: 480px) {
+    .scale-anchor { display: none; }
+    .sbtn { width: 32px; height: 32px; font-size: 12px; }
+    .scale-btns { gap: 3px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-bg"></div>
+<div class="container">
+ 
+  <header class="survey-header">
+<div class="eyebrow">Pesquisa interna · 2025</div>
+<h1>Clima <em>organizacional</em></h1>
+<p>Sua opinião é essencial para construirmos um ambiente de trabalho melhor para todos. Reserve alguns minutos e responda com sinceridade.</p>
+<div class="anon-badge">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+</svg>
+      Respostas 100% anônimas
+</div>
+</header>
+ 
+  <div class="progress-wrap">
+<div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+<div class="progress-label" id="prog-label">0 / 16</div>
+</div>
+ 
+  <!-- STEP 0 -->
+<div class="step active" id="s0">
+<div class="section">
+<div class="section-tag">Liderança e gestão</div>
+<div class="qcard" id="c-q1">
+<div class="qlabel"><span class="qnum">1.</span> Meu gestor imediato me dá feedbacks claros e construtivos.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q1" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q2">
+<div class="qlabel"><span class="qnum">2.</span> A liderança da empresa toma decisões de forma transparente.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q2" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q3">
+<div class="qlabel"><span class="qnum">3.</span> O que poderia melhorar na relação entre liderança e equipe?</div>
+<textarea id="q3" placeholder="Compartilhe sua opinião livremente..." oninput="markText('q3','c-q3')"></textarea>
+</div>
+</div>
+<div class="section">
+<div class="section-tag">Comunicação interna</div>
+<div class="qcard" id="c-q4">
+<div class="qlabel"><span class="qnum">4.</span> As informações importantes chegam até mim de forma clara e no tempo certo.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q4" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q5">
+<div class="qlabel"><span class="qnum">5.</span> Me sinto à vontade para expressar minhas ideias e opiniões no trabalho.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q5" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+</div>
+</div>
+ 
+  <!-- STEP 1 -->
+<div class="step" id="s1">
+<div class="section">
+<div class="section-tag">Bem-estar e saúde mental</div>
+<div class="qcard" id="c-q6">
+<div class="qlabel"><span class="qnum">6.</span> Minha carga de trabalho é equilibrada e gerenciável.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q6" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q7">
+<div class="qlabel"><span class="qnum">7.</span> A empresa demonstra genuíno cuidado com o bem-estar dos colaboradores.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q7" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q8">
+<div class="qlabel"><span class="qnum">8.</span> Como você avalia seu nível de estresse no trabalho atualmente?</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Muito baixo</span>
+<div class="scale-btns" data-q="q8" data-max="5"></div>
+<span class="scale-anchor right">Muito alto</span>
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-tag">Remuneração e benefícios</div>
+<div class="qcard" id="c-q9">
+<div class="qlabel"><span class="qnum">9.</span> Considero minha remuneração justa em relação às minhas responsabilidades e ao mercado.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q9" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q10">
+<div class="qlabel"><span class="qnum">10.</span> Os benefícios oferecidos atendem às minhas necessidades.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q10" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q11">
+<div class="qlabel"><span class="qnum">11.</span> Qual benefício você gostaria que a empresa oferecesse ou melhorasse?</div>
+<textarea id="q11" placeholder="Compartilhe sua sugestão..." oninput="markText('q11','c-q11')"></textarea>
+</div>
+</div>
+</div>
+ 
+  <!-- STEP 2 -->
+<div class="step" id="s2">
+<div class="section">
+<div class="section-tag">Crescimento e desenvolvimento</div>
+<div class="qcard" id="c-q12">
+<div class="qlabel"><span class="qnum">12.</span> Tenho oportunidades reais de crescimento e evolução na empresa.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q12" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q13">
+<div class="qlabel"><span class="qnum">13.</span> A empresa investe no meu desenvolvimento (treinamentos, cursos, mentorias).</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q13" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-tag">Cultura e ambiente de trabalho</div>
+<div class="qcard" id="c-q14">
+<div class="qlabel"><span class="qnum">14.</span> Me sinto respeitado(a) e valorizado(a) no ambiente de trabalho.</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Discordo totalmente</span>
+<div class="scale-btns" data-q="q14" data-max="5"></div>
+<span class="scale-anchor right">Concordo totalmente</span>
+</div>
+</div>
+<div class="qcard" id="c-q15">
+<div class="qlabel"><span class="qnum">15.</span> Em uma escala de 0 a 10, qual a chance de você recomendar esta empresa como um ótimo lugar para trabalhar?</div>
+<div class="scale-wrap">
+<span class="scale-anchor">Não recomendaria</span>
+<div class="scale-btns" data-q="q15" data-max="11" data-start="0"></div>
+<span class="scale-anchor right">Recomendaria muito</span>
+</div>
+</div>
+<div class="qcard" id="c-q16">
+<div class="qlabel"><span class="qnum">16.</span> Deixe seu comentário final: o que a empresa faz bem e o que pode melhorar?</div>
+<textarea id="q16" placeholder="Sua opinião é muito importante para nós..." oninput="markText('q16','c-q16')"></textarea>
+</div>
+</div>
+</div>
+ 
+  <!-- THANK YOU -->
+<div class="thankyou" id="thankyou">
+<div class="ty-icon">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="2.5">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<h2>Muito obrigado!</h2>
+<p>Suas respostas foram registradas com sucesso na planilha. Sua participação é fundamental para construirmos um ambiente de trabalho cada vez melhor.</p>
+</div>
+ 
+  <div id="err-msg" class="error-msg"></div>
+ 
+  <div class="nav-row" id="nav-row">
+<button class="btn-back invisible" id="btn-back" onclick="goBack()">← Voltar</button>
+<div class="step-dots" id="dots"></div>
+<button class="btn-next" id="btn-next" onclick="goNext()">
+<span id="btn-label">Próximo</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+</div>
+</div>
+ 
+<div class="sending-overlay" id="overlay">
+<div class="spinner"></div>
+<span>Enviando suas respostas...</span>
+</div>
+ 
+<script>
+  // ============================================================
+  // CONFIGURAÇÃO — substitua pela URL do seu Google Apps Script
+  // ============================================================
+  const SCRIPT_URL = 'COLE_AQUI_A_URL_DO_GOOGLE_APPS_SCRIPT';
+  // ============================================================
+ 
+  const answers = {};
+  let current = 0;
+  const totalSteps = 3;
+ 
+  const stepQs = [
+    ['q1','q2','q4','q5'],
+    ['q6','q7','q8','q9','q10'],
+    ['q12','q13','q14','q15']
+  ];
+ 
+  function buildDots() {
+    const d = document.getElementById('dots');
+    for (let i = 0; i < totalSteps; i++) {
+      const el = document.createElement('div');
+      el.className = 'dot' + (i === 0 ? ' active' : '');
+      el.id = 'dot' + i;
+      d.appendChild(el);
+    }
+  }
+ 
+  function buildScales() {
+    document.querySelectorAll('.scale-btns').forEach(wrap => {
+      const qid = wrap.dataset.q;
+      const max = parseInt(wrap.dataset.max);
+      const start = parseInt(wrap.dataset.start || '1');
+      for (let i = start; i < start + max; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'sbtn';
+        btn.textContent = i;
+        btn.dataset.val = i;
+        btn.addEventListener('click', () => {
+          answers[qid] = i;
+          wrap.querySelectorAll('.sbtn').forEach(b => b.classList.remove('sel'));
+          btn.classList.add('sel');
+          const card = document.getElementById('c-' + qid);
+          if (card) card.classList.add('answered');
+          updateProgress();
+        });
+        wrap.appendChild(btn);
+      }
+    });
+  }
+ 
+  function markText(qid, cardId) {
+    const val = document.getElementById(qid).value.trim();
+    answers[qid] = val;
+    const card = document.getElementById(cardId);
+    if (card) card.classList.toggle('answered', val.length > 0);
+    updateProgress();
+  }
+ 
+  function countAnswered() {
+    const allQ = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12','q13','q14','q15','q16'];
+    return allQ.filter(q => answers[q] !== undefined && answers[q] !== '').length;
+  }
+ 
+  function updateProgress() {
+    const filled = countAnswered();
+    const pct = Math.round((filled / 16) * 100);
+    document.getElementById('prog').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = filled + ' / 16';
+  }
+ 
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach((s, i) => {
+      s.classList.toggle('active', i === n);
+    });
+    for (let i = 0; i < totalSteps; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.className = 'dot' + (i === n ? ' active' : i < n ? ' done' : '');
+    }
+    const back = document.getElementById('btn-back');
+    back.classList.toggle('invisible', n === 0);
+    const btnLabel = document.getElementById('btn-label');
+    btnLabel.textContent = n === totalSteps - 1 ? 'Enviar respostas' : 'Próximo';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+ 
+  function goNext() {
+    if (current < totalSteps - 1) {
+      current++;
+      showStep(current);
+    } else {
+      submitSurvey();
+    }
+  }
+ 
+  function goBack() {
+    if (current > 0) { current--; showStep(current); }
+  }
+ 
+  async function submitSurvey() {
+    document.getElementById('err-msg').style.display = 'none';
+    document.getElementById('overlay').classList.add('show');
+ 
+    const payload = {
+      timestamp: new Date().toISOString(),
+      q1_feedback_gestor: answers.q1 || '',
+      q2_transparencia_lideranca: answers.q2 || '',
+      q3_melhoria_lideranca: answers.q3 || document.getElementById('q3').value || '',
+      q4_comunicacao_clara: answers.q4 || '',
+      q5_liberdade_expressao: answers.q5 || '',
+      q6_carga_trabalho: answers.q6 || '',
+      q7_cuidado_bem_estar: answers.q7 || '',
+      q8_nivel_estresse: answers.q8 || '',
+      q9_remuneracao_justa: answers.q9 || '',
+      q10_beneficios: answers.q10 || '',
+      q11_beneficio_desejado: answers.q11 || document.getElementById('q11').value || '',
+      q12_crescimento: answers.q12 || '',
+      q13_desenvolvimento: answers.q13 || '',
+      q14_respeito: answers.q14 || '',
+      q15_nps: answers.q15 || '',
+      q16_comentario_final: answers.q16 || document.getElementById('q16').value || ''
+    };
+ 
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('overlay').classList.remove('show');
+      document.querySelectorAll('.step').forEach(s => s.style.display = 'none');
+      document.getElementById('nav-row').style.display = 'none';
+      document.getElementById('err-msg').style.display = 'none';
+      document.getElementById('thankyou').style.display = 'block';
+      document.getElementById('prog').style.width = '100%';
+      document.getElementById('prog-label').textContent = '16 / 16';
+    } catch (e) {
+      document.getElementById('overlay').classList.remove('show');
+      const err = document.getElementById('err-msg');
+      err.style.display = 'block';
+      err.textContent = 'Ocorreu um erro ao enviar suas respostas. Verifique sua conexão e tente novamente.';
+    }
+  }
+ 
+  buildDots();
+  buildScales();
+  updateProgress();
+</script>
+</body>
+</html>
